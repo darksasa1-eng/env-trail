@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "allow_extra": false,
+  "variables": [
+    {"name": "PORT", "type": "integer", "required": true, "allow_empty": false, "min": 1, "max": 65535},
+    {"name": "API_URL", "type": "url", "required": true, "allow_empty": false},
+    {"name": "ENABLED", "type": "boolean", "required": true, "allow_empty": false},
+    {"name": "MODE", "type": "string", "required": true, "allow_empty": false, "choices": ["test", "production"]}
+  ]
+}

@@ -1,0 +1,13 @@
+# Grammar, privacy, and limits
+
+Files are bounded to 1 MiB. Dotenv parsing accepts at most 1024 variables and lines of approximately 16 KiB; it rejects invalid UTF-8, NUL bytes, duplicate names, invalid assignments, unsupported quoted escapes, and trailing text after quoted values. Names match `[A-Za-z_][A-Za-z0-9_]*` and are at most 160 bytes. No shell is started.
+
+A leading UTF-8 BOM is removed. Lines are trimmed for surrounding whitespace, CRLF is accepted, and blank/comment-only lines are skipped. Optional `export` must be followed by whitespace. Values split at the first equals sign. An unquoted hash begins a comment only at the start or after a space/tab; URL fragments without preceding whitespace remain literal. Single quotes have no escapes. Double quotes support backslash, double quote, n, r, and t escapes. Multiline quotes and line continuation are unsupported.
+
+Template mode keeps only names, sorts them, marks them required, and requires non-empty strings. Template sample values are discarded, not compared. Schema mode accepts version 1 with 1–1024 unique variables. Choices are limited to 64 unique entries of at most 1024 bytes each. Integer bounds are signed 64-bit and apply only to integer types. Optional empty values bypass all further value checks. JSON uses the standard decoder's duplicate-object-key behavior; do not rely on duplicate keys for policy.
+
+The Check API accepts at most 4096 input entries, each with a valid name and at most 16384 bytes of value. Its input map and Schema object intentionally contain values and choices; callers must not log them. Reports never copy those values. Parser errors identify a line and static code, not the original line. Schema/validation errors use fixed messages and do not include failed URL/parser value details. CLI file failures do not echo supplied file paths.
+
+Names and issue ordering are case-sensitive across platforms. This is a declared policy, not a claim that every host's environment-name lookup has identical case behavior. Process mode calls LookupEnv only for schema-declared names and skips unexpected-name checks. File mode checks extras unless the schema allows them or the CLI explicitly disables that check.
+
+There are no network checks, DNS lookups, environment writes, telemetry, or persistent reports. A valid URL is only structurally valid under the declared HTTP(S) rule. A valid secret-shaped string is not checked against a provider. Reports can reveal variable names, counts, and rule failures; they are not complete metadata anonymization. Operating-system errors, application code, external logging, and shell tracing remain outside this reporting boundary.
